@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Health</h1>
+
+<div class="card">
+  <h2 class="card-title">Log Today <span class="muted">({{ today }})</span></h2>
+  <form action="/health/log" method="post" class="inline-form">
+    <div class="form-group">
+      <label for="h-weight">Weight (kg)</label>
+      <input type="number" step="0.1" min="0" name="weight" id="h-weight" placeholder="Weight" value="{{ today_log.weight if today_log else '' }}">
+    </div>
+    <div class="form-group">
+      <label for="h-water">Water (glasses)</label>
+      <input type="number" min="0" name="water_glasses" id="h-water" placeholder="Water" value="{{ today_log.water_glasses if today_log else '' }}">
+    </div>
+    <div class="form-group">
+      <label for="h-sleep">Sleep (hours)</label>
+      <input type="number" step="0.5" min="0" name="sleep_hours" id="h-sleep" placeholder="Sleep" value="{{ today_log.sleep_hours if today_log else '' }}">
+    </div>
+    <div class="form-group">
+      <label for="h-mood">Mood (1-10)</label>
+      <input type="number" min="1" max="10" step="1" name="mood" id="h-mood" placeholder="Mood" value="{{ today_log.mood if today_log else '' }}">
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+  </form>
+</div>
+
+{% if weight_data %}
+<div class="chart-container">
+  <h3>Weight Trend</h3>
+  <canvas id="health-weight-chart" role="img" aria-label="Weight trend over time"></canvas>
+</div>
+{% endif %}
+
+{% if mood_data %}
+<div class="chart-container">
+  <h3>Mood Trend</h3>
+  <canvas id="health-mood-chart" role="img" aria-label="Mood trend over time"></canvas>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Recent Logs</h3>
+  {% if logs %}
+  <div class="table-responsive">
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Weight</th>
+        <th>Water</th>
+        <th>Sleep</th>
+        <th>Mood</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.date }}</td>
+        <td>{{ log.weight or '-' }}</td>
+        <td>{{ log.water_glasses or '-' }}</td>
+        <td>{{ log.sleep_hours or '-' }}</td>
+        <td>{{ log.mood or '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">No health logs yet.</p>
+  {% endif %}
+</div>
+
+<script>
+{% if weight_data %}
+new Chart(document.getElementById('health-weight-chart'), {
+  type: 'line',
+  data: {
+    labels: [{% for w in weight_data %}{{ w.date|tojson }},{% endfor %}],
+    datasets: [{
+      label: 'Weight (kg)',
+      data: [{% for w in weight_data %}{{ w.weight }},{% endfor %}],
+      borderColor: '#3b82f6',
+      tension: 0.3
+    }]
+  }
+});
+{% endif %}
+
+{% if mood_data %}
+new Chart(document.getElementById('health-mood-chart'), {
+  type: 'line',
+  data: {
+    labels: [{% for m in mood_data %}{{ m.date|tojson }},{% endfor %}],
+    datasets: [{
+      label: 'Mood',
+      data: [{% for m in mood_data %}{{ m.mood }},{% endfor %}],
+      borderColor: '#10b981',
+      tension: 0.3
+    }]
+  }
+});
+{% endif %}
+</script>
+{% endblock %}

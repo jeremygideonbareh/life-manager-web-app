@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Diet</h1>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <h2 class="card-title">Add Meal</h2>
+  <form action="/diet/add" method="post" class="inline-form">
+    <div class="form-group">
+      <label for="meal-type">Meal</label>
+      <select name="meal_type" id="meal-type">
+        <option value="breakfast">Breakfast</option>
+        <option value="lunch">Lunch</option>
+        <option value="dinner">Dinner</option>
+        <option value="snack">Snack</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="meal-food">Food</label>
+      <input type="text" name="food_name" id="meal-food" placeholder="Food name" required>
+    </div>
+    <div class="form-group">
+      <label for="meal-cal">Calories</label>
+      <input type="number" name="calories" id="meal-cal" placeholder="Calories" min="0">
+    </div>
+    <div class="form-group">
+      <label for="meal-portion">Portion</label>
+      <input type="text" name="portion" id="meal-portion" placeholder="Portion">
+    </div>
+    <button type="submit" class="btn btn-primary">Add</button>
+  </form>
+</div>
+
+<div class="cards-grid">
+  <div class="card">
+    <h3>Today's Calories</h3>
+    <p class="stat">{{ total_calories }}</p>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Today's Meals</h3>
+  {% for meal_type, meals in meal_groups.items() %}
+    {% if meals %}
+    <h4>{{ meal_type|capitalize }}</h4>
+    <ul>
+      {% for m in meals %}
+      <li>
+        {{ m.food_name }} — {{ m.calories or '?' }} cal
+        {% if m.portion %} ({{ m.portion }}){% endif %}
+        <form action="/diet/delete/{{ m.id }}" method="post" style="display:inline" onsubmit="return confirm('Delete this meal?')">
+          <button type="submit" class="btn-small btn-danger">Delete</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  {% endfor %}
+  {% if not meal_groups.breakfast and not meal_groups.lunch and not meal_groups.dinner and not meal_groups.snack %}
+  <p class="muted">No meals logged today.</p>
+  {% endif %}
+</div>
+
+{% if week_meals %}
+<div class="chart-container">
+  <h3>Calories This Week</h3>
+  <canvas id="diet-cal-chart" role="img" aria-label="Calories consumed per day"></canvas>
+</div>
+<script>
+const mealData = {};
+{% for m in week_meals %}
+  const d = {{ m.date|tojson }};
+  if (!mealData[d]) mealData[d] = 0;
+  mealData[d] += {{ m.calories or 0 }};
+{% endfor %}
+new Chart(document.getElementById('diet-cal-chart'), {
+  type: 'bar',
+  data: {
+    labels: Object.keys(mealData).reverse(),
+    datasets: [{
+      label: 'Calories',
+      data: Object.values(mealData).reverse(),
+      backgroundColor: '#f59e0b'
+    }]
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

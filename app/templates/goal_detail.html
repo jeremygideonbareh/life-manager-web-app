@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ goal.title }}</h1>
+
+<div class="card">
+  {% if goal.description %}<p>{{ goal.description }}</p>{% endif %}
+  {% if goal.target_date %}<p class="muted">Target: {{ goal.target_date }}</p>{% endif %}
+  <p class="stat">{{ goal.progress_pct }}% complete</p>
+  <div class="progress-bar" role="progressbar" aria-valuenow="{{ goal.progress_pct }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-fill" style="width:{{ goal.progress_pct }}%"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Milestones</h3>
+  <form action="/goals/{{ goal.id }}/milestone" method="post" class="inline-form">
+    <div class="form-group">
+      <label for="ms-title">New milestone</label>
+      <input type="text" name="title" id="ms-title" placeholder="Milestone title" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Add</button>
+  </form>
+  <ul class="milestone-list">
+    {% for m in goal.milestones %}
+    <li>
+      <form action="/goals/milestone/{{ m.id }}/toggle" method="post" style="display:inline">
+        <button type="submit" class="btn-small {{ 'btn-success' if m.completed else 'btn-outline' }}" aria-label="{{ 'Mark incomplete' if m.completed else 'Mark complete' }}">
+          {{ '✓' if m.completed else '○' }}
+        </button>
+      </form>
+      <span class="{{ 'completed' if m.completed }}">{{ m.title }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+
+<a href="/goals" class="btn">Back to Goals</a>
+{% endblock %}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life Manager</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <nav class="nav" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="/dashboard" class="nav-brand">Life Manager</a>
+      <button class="nav-toggle" aria-label="Toggle navigation menu">&#9776;</button>
+      <div class="nav-links" id="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/finances">Finances</a>
+        <a href="/goals">Goals</a>
+        <a href="/habits">Habits</a>
+        <a href="/health">Health</a>
+        <a href="/diet">Diet</a>
+        <a href="/settings">Settings</a>
+        <a href="/auth/logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

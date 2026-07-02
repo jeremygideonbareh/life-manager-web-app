@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Habits</h1>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <h2 class="card-title">Add Habit</h2>
+  <form action="/habits/add" method="post" class="inline-form">
+    <div class="form-group">
+      <label for="habit-name">Name</label>
+      <input type="text" name="name" id="habit-name" placeholder="Habit name" required>
+    </div>
+    <div class="form-group">
+      <label for="habit-type">Type</label>
+      <select name="habit_type" id="habit-type">
+        <option value="good">Good (build)</option>
+        <option value="bad">Bad (break)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="habit-freq">Frequency</label>
+      <select name="frequency" id="habit-freq">
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Add</button>
+  </form>
+</div>
+
+<h2>Today's Check-in <span class="muted">({{ today }})</span></h2>
+
+{% if habit_status %}
+<div class="cards-grid">
+  {% for item in habit_status %}
+  <div class="card habit-card {{ 'habit-done' if item.logged_today }}">
+    <div class="habit-info">
+      <h3>{{ item.habit.name }}</h3>
+      <span class="badge badge-{{ item.habit.habit_type.value }}">{{ item.habit.habit_type.value }}</span>
+      <p>Streak: {{ item.habit.streak }}</p>
+    </div>
+    <div class="habit-actions">
+      {% if not item.logged_today %}
+      <form action="/habits/{{ item.habit.id }}/log" method="post" style="display:inline">
+        <button type="submit" class="btn btn-primary">Log</button>
+      </form>
+      {% else %}
+      <span class="badge badge-success">Done ✓</span>
+      {% endif %}
+      <form action="/habits/{{ item.habit.id }}/delete" method="post" style="display:inline" onsubmit="return confirm('Delete this habit?')">
+        <button type="submit" class="btn-small btn-danger">Delete</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <p class="muted">No habits yet. Create your first habit above.</p>
+</div>
+{% endif %}
+{% endblock %}

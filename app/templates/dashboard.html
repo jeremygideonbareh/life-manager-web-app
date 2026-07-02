@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="cards-grid">
+  <div class="card">
+    <h3>Finances (This Month)</h3>
+    <p class="stat positive">Income: ${{ "%.0f"|format(total_income) }}</p>
+    <p class="stat negative">Expenses: ${{ "%.0f"|format(total_expenses) }}</p>
+    <p class="stat">Net: ${{ "%.0f"|format(total_income - total_expenses) }}</p>
+  </div>
+
+  <div class="card">
+    <h3>Goals</h3>
+    <p class="stat">{{ active_goals }} total goals</p>
+    <a href="/goals" class="btn">View Goals</a>
+  </div>
+
+  <div class="card">
+    <h3>Habits Today</h3>
+    <p class="stat">{{ habits_today_remaining }} unchecked</p>
+    <a href="/habits" class="btn">Check Habits</a>
+  </div>
+
+  <div class="card">
+    <h3>Diet Today</h3>
+    <p class="stat">{{ calories_today }} calories</p>
+    <a href="/diet" class="btn">Log Meal</a>
+  </div>
+</div>
+
+{% if weight_data %}
+<div class="chart-container">
+  <h3>Weight Trend (30 days)</h3>
+  <canvas id="dash-weight-chart" role="img" aria-label="Weight trend over last 30 days"></canvas>
+</div>
+{% endif %}
+
+{% if mood_data %}
+<div class="chart-container">
+  <h3>Mood (30 days)</h3>
+  <canvas id="dash-mood-chart" role="img" aria-label="Mood trend over last 30 days"></canvas>
+</div>
+{% endif %}
+
+{% if recent_goals %}
+<div class="card">
+  <h3>Recent Goals</h3>
+  <ul class="goal-list">
+    {% for goal in recent_goals %}
+    <li>
+      <a href="/goals/{{ goal.id }}">{{ goal.title }}</a>
+      <div class="progress-bar" role="progressbar" aria-valuenow="{{ goal.progress_pct }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-fill" style="width:{{ goal.progress_pct }}%"></div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% else %}
+<div class="card">
+  <h3>Recent Goals</h3>
+  <p class="muted">No goals yet. <a href="/goals">Create your first goal</a></p>
+</div>
+{% endif %}
+
+<script>
+{% if weight_data %}
+new Chart(document.getElementById('dash-weight-chart'), {
+  type: 'line',
+  data: {
+    labels: [{% for w in weight_data %}{{ w.date|tojson }},{% endfor %}],
+    datasets: [{
+      label: 'Weight',
+      data: [{% for w in weight_data %}{{ w.weight }},{% endfor %}],
+      borderColor: '#3b82f6',
+      tension: 0.3
+    }]
+  }
+});
+{% endif %}
+
+{% if mood_data %}
+new Chart(document.getElementById('dash-mood-chart'), {
+  type: 'line',
+  data: {
+    labels: [{% for m in mood_data %}{{ m.date|tojson }},{% endfor %}],
+    datasets: [{
+      label: 'Mood',
+      data: [{% for m in mood_data %}{{ m.mood }},{% endfor %}],
+      borderColor: '#10b981',
+      tension: 0.3
+    }]
+  }
+});
+{% endif %}
+</script>
+{% endblock %}

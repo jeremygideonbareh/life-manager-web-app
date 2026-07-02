@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Goals</h1>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <h2 class="card-title">Add Goal</h2>
+  <form action="/goals/add" method="post" class="inline-form">
+    <div class="form-group">
+      <label for="goal-title">Title</label>
+      <input type="text" name="title" id="goal-title" placeholder="Goal title" required>
+    </div>
+    <div class="form-group">
+      <label for="goal-desc">Description</label>
+      <input type="text" name="description" id="goal-desc" placeholder="Description">
+    </div>
+    <div class="form-group">
+      <label for="goal-date">Target date</label>
+      <input type="date" name="target_date" id="goal-date" placeholder="Target date">
+    </div>
+    <div class="form-group">
+      <label for="goal-priority">Priority</label>
+      <select name="priority" id="goal-priority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Add Goal</button>
+  </form>
+</div>
+
+{% if goals %}
+<div class="cards-grid">
+  {% for goal in goals %}
+  <div class="card goal-card">
+    <h3>
+      <a href="/goals/{{ goal.id }}">{{ goal.title }}</a>
+      <span class="badge badge-{{ goal.priority.value }}">{{ goal.priority.value }}</span>
+    </h3>
+    {% if goal.description %}<p>{{ goal.description }}</p>{% endif %}
+    <div class="progress-bar" role="progressbar" aria-valuenow="{{ goal.progress_pct }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-fill" style="width:{{ goal.progress_pct }}%"></div>
+    </div>
+    <p class="stat">{{ goal.progress_pct }}% complete</p>
+    {% if goal.target_date %}<p class="muted">Due: {{ goal.target_date }}</p>{% endif %}
+    <form action="/goals/{{ goal.id }}/delete" method="post" style="display:inline" onsubmit="return confirm('Delete this goal?')">
+      <button type="submit" class="btn-small btn-danger">Delete</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <p class="muted">No goals yet. Create your first goal above.</p>
+</div>
+{% endif %}
+{% endblock %}

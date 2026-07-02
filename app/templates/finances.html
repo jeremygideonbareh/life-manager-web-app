@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Finances</h1>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <h2 class="card-title">Add Record</h2>
+  <form action="/finances/add" method="post" class="inline-form">
+    <div class="form-group">
+      <label for="fin-type">Type</label>
+      <select name="type" id="fin-type" required>
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="fin-amount">Amount</label>
+      <input type="number" step="0.01" min="0.01" name="amount" id="fin-amount" placeholder="Amount" required>
+    </div>
+    <div class="form-group">
+      <label for="fin-category">Category</label>
+      <input type="text" name="category" id="fin-category" placeholder="Category" required>
+    </div>
+    <div class="form-group">
+      <label for="fin-date">Date</label>
+      <input type="date" name="date" id="fin-date" value="{{ today }}" required>
+    </div>
+    <div class="form-group">
+      <label for="fin-note">Note</label>
+      <input type="text" name="note" id="fin-note" placeholder="Note">
+    </div>
+    <button type="submit" class="btn btn-primary">Add</button>
+  </form>
+</div>
+
+<div class="cards-grid">
+  <div class="card"><h3>Income</h3><p class="stat positive">${{ "%.0f"|format(total_income) }}</p></div>
+  <div class="card"><h3>Expenses</h3><p class="stat negative">${{ "%.0f"|format(total_expenses) }}</p></div>
+</div>
+
+{% if categories %}
+<div class="chart-container">
+  <h3>Expenses by Category</h3>
+  <canvas id="fin-category-chart" role="img" aria-label="Expense breakdown by category"></canvas>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Records</h3>
+  <div class="table-responsive">
+  <table>
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Amount</th>
+        <th>Category</th>
+        <th>Date</th>
+        <th>Note</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td>{{ r.type.value }}</td>
+        <td class="{{ 'positive' if r.type.value == 'income' else 'negative' }}">${{ "%.2f"|format(r.amount) }}</td>
+        <td>{{ r.category }}</td>
+        <td>{{ r.date }}</td>
+        <td>{{ r.note or '' }}</td>
+        <td><form action="/finances/delete/{{ r.id }}" method="post" onsubmit="return confirm('Delete this record?')"><button type="submit" class="btn-small btn-danger">Delete</button></form></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="card">
+  <a href="/finances/export" class="btn">Export CSV</a>
+</div>
+
+{% if categories %}
+<script>
+new Chart(document.getElementById('fin-category-chart'), {
+  type: 'pie',
+  data: {
+    labels: [{% for c in categories %}{{ c.category|tojson }},{% endfor %}],
+    datasets: [{
+      data: [{% for c in categories %}{{ c.total }},{% endfor %}],
+    }]
+  }
+});
+</script>
+{% endif %}
+{% endblock %}
